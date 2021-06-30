@@ -30,11 +30,29 @@
             background-size: contain;
         }
 
+        .onigiri {
+            background-color: black;
+            height: 40px;
+            width: 40px;
+            display: inline-block;
+            background-image: url('onigiri.png');
+            background-size: contain;
+        }
+
         .blank {
             background-color: black;
             height: 40px;
             width: 40px;
             display: inline-block;
+        }
+
+        .scorecard {
+            background-color: black;
+            height: 20px;
+            width: 80px;
+            justify-content: center;
+            color: white;
+            
         }
 
         #ninjaman {
@@ -49,30 +67,76 @@
     </style>
 </head>
 <body>
-    <div id = 'world'></div>
-    <div id = 'ninjaman'></div>
+    <div id ='world'></div>
+    <div id ='ninjaman'></div>
+    <div class ='scorecard' style="padding-left: 10px"></div>
 </body>
 <script type="text/javascript">
-    var world = [
-        [1,1,1,1,1],
-        [1,0,2,2,1],
-        [1,2,1,2,1],
-        [1,2,2,2,1],
-        [1,2,2,2,1],
-        [1,2,1,2,1],
-        [1,2,2,2,1],
-        [1,2,2,2,1],
-        [1,2,1,2,1],
-        [1,2,2,2,1],
-        [1,2,1,2,1],
-        [1,2,2,2,1],
-        [1,2,2,2,1],
-        [1,1,1,1,1],
-    ]
+    // Settings
+    var size = 12;
+    var score = 0;
+    var ninjaman = {
+        x: Math.floor(Math.random() * 100 % size),
+        y: Math.floor(Math.random() * 100 % size),
+    }
+    
+    // Consant
     var worldDict = {
         0: 'blank',
         1: 'wall',
         2: 'sushi',
+        3: 'onigiri',
+    }
+
+    // Initialize 
+    world = generateRandomWorld(size);
+    drawWorld();
+
+    while (world[ninjaman.y][ninjaman.x] != 2) {
+        ninjaman.x = Math.floor(Math.random() * 100 % size)
+        ninjaman.y = Math.floor(Math.random() * 100 % size)
+    }
+
+    drawNinjaman();
+    world[ninjaman.y][ninjaman.x] = 0;
+
+    // Functions
+    function generateRandomWorld(size) {
+        var world = [];
+
+        var topBorder = [];
+        for (var x = 0; x < size; x++) {
+            topBorder.push(1)
+        }
+        world.push(topBorder);
+
+        for (var row = 0; row < size - 2; row++) {
+            var individualRow = [];
+            var random = Math.round(Math.random() * 100 % size);
+
+            for (var x = 0; x < size; x++) {
+                if (x == 0 || x == size - 1) {
+                    individualRow.push(1); // Left and Right Borders
+                } else if ((x == random || x+1 == random ) && x != 1 && x != size - 2 && row != 0 && row != size - 3) {
+                    individualRow.push(1); // Randomized walls
+                } else {
+                    if (x % random == 2 || x % random == 4) {
+                        individualRow.push(2)
+                    } else {
+                        individualRow.push(3);
+                    }
+                }
+            }
+            world.push(individualRow);
+        }
+   
+        
+        var bottomBorder = [];
+        for (var x = 0; x < size; x++) {
+            bottomBorder.push(1)
+        }
+        world.push(bottomBorder);
+        return world;
     }
 
     function drawWorld() {
@@ -89,27 +153,22 @@
 
         document.getElementById('world').innerHTML = output;
     }
-    drawWorld();
 
-    var ninjaman = {
-        x: 1,
-        y: 6,
-    }
-
+    
     function drawNinjaman() {
         document.getElementById('ninjaman').style.top = ninjaman.y * 40 + 'px';
         document.getElementById('ninjaman').style.left = ninjaman.x * 40 + 'px';
+        document.querySelector('.scorecard').innerHTML = "<div>Score: "+ score+"</div>";
     }
 
-    drawNinjaman();
-    world[ninjaman.y][ninjaman.x] = 0;
 
     document.onkeydown = function(e) {
-        e.preventDefault();
+
         if (e.keyCode == 37) {
             if (world[ninjaman.y][ninjaman.x - 1] != 1) {
                 ninjaman.x--;
             }
+            
         }
         if (e.keyCode == 39) {
             if (world[ninjaman.y][ninjaman.x + 1] != 1) {
@@ -127,15 +186,19 @@
             }
         }
 
+        if (world[ninjaman.y][ninjaman.x] == 2) {
+            score += 10;
+        }
+        
+        if (world[ninjaman.y][ninjaman.x] == 3) {
+            score += 5;
+        }
+
         world[ninjaman.y][ninjaman.x] = 0;
         drawNinjaman();
         drawWorld();
     }
 
-    // Keep score of how many sushi's ninjaman eats
-    // sushi = 10pts onigri = 5pts
-    // advanced challenges - random world
-    // hacker challenge - create ghosts that chase ninjaman
-</script>
 
+</script>
 </html>
