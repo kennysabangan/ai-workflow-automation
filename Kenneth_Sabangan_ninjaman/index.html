@@ -51,7 +51,7 @@
             margin-top: 5px;
             background-color: blue;
             height: 25px;
-            width: 140px;
+            width: 160px;
             color: white;
             font-size: 16px;
             text-align: center;
@@ -285,7 +285,7 @@
     function ghostChaseNinjaman() {
         // Random Chance of Doing Nothing (Adjust probabilities to adjust difficulty level)
         let randomChanceOfDoingNothing = Math.random() * 100
-        if (randomChanceOfDoingNothing <= 40) {
+        if (randomChanceOfDoingNothing <= 45) {
             return
         }
 
@@ -302,6 +302,7 @@
 
         randomChanceOfDoingNothing = Math.random() * 100
         if (randomChanceOfDoingNothing <= 33) {
+            drawGhosts();
             return
         }
 
