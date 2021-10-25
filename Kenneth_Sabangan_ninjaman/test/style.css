@@ -1,0 +1,13 @@
+body {
+    background-color: goldenrod;
+    border: 5px solid black;
+    box-shadow: 10px 10px 0px gray;
+}
+
+h1 {
+    color: red;
+}
+
+h2 {
+    color: white;
+}
