@@ -7,12 +7,12 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kenneth-ai-workflow.vercel.app"),
-  title: "AI Lead-Intake Workflow Demo · Kenneth Sabangan",
+  title: "AI Lead-Qualification Agent · Kenneth Sabangan",
   description:
-    "Interactive demo of an AI lead-intake automation: capture, AI qualification, enrichment, CRM routing, personalized email, Slack alert and booking link. Built by Kenneth Sabangan, founder of ScaleSolving LLC.",
+    "Custom-coded AI automation that replaces or extends n8n / Make / Zapier flows: an AI agent qualifies each lead and calls typed tools for your CRM, email, calendar and Slack, with human review for low-confidence leads. Built by Kenneth Sabangan, founder of ScaleSolving LLC.",
   openGraph: {
-    title: "AI Lead-Intake Workflow Demo",
-    description: "Watch a lead go from form to booked call in seconds, step by step.",
+    title: "AI Lead-Qualification Agent",
+    description: "Watch an AI agent qualify a lead and call CRM, email, calendar and Slack tools, step by step.",
     images: ["/images/electrician.jpg"],
   },
 };

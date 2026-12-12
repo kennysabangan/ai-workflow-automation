@@ -10,23 +10,10 @@ const base = {
 };
 
 export const Icons = {
-  capture: (p: P) => (
-    <svg {...base} {...p}>
-      <path d="M4 4h16v16H4z" />
-      <path d="M8 9h8M8 13h8M8 17h5" />
-    </svg>
-  ),
   qualify: (p: P) => (
     <svg {...base} {...p}>
       <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z" />
       <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z" />
-    </svg>
-  ),
-  enrich: (p: P) => (
-    <svg {...base} {...p}>
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="M20.5 20.5L16 16" />
-      <path d="M11 8v6M8 11h6" />
     </svg>
   ),
   crm: (p: P) => (
@@ -53,6 +40,32 @@ export const Icons = {
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
       <path d="M8 3v4M16 3v4M3.5 10h17" />
       <path d="M9 15l2 2 4-4" />
+    </svg>
+  ),
+  webhook: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M4 12h5l2-5 3 10 2-5h4" />
+    </svg>
+  ),
+  sparkle: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z" />
+    </svg>
+  ),
+  user: (p: P) => (
+    <svg {...base} {...p}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0114 0" />
+    </svg>
+  ),
+  pause: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M9 6v12M15 6v12" />
+    </svg>
+  ),
+  code: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />
     </svg>
   ),
   check: (p: P) => (
