@@ -4,7 +4,7 @@
 
 A new lead arrives through a form or webhook. An LLM (Claude or OpenAI, with a mock mode when no key is set) scores and qualifies it, then calls typed tools to update the CRM, send a personalized follow-up email, book a calendar slot and post a Slack alert. When the model isn't confident, the agent pauses for a person to approve or reject before anything reaches the customer.
 
-**Live demo (planned):** [kenneth-ai-workflow.vercel.app](https://kenneth-ai-workflow.vercel.app)
+**Live demo:** [kenneth-ai-workflow.vercel.app](https://kenneth-ai-workflow.vercel.app)
 
 Built by [Kenneth Sabangan](https://github.com/kennysabangan), founder of ScaleSolving LLC (AI automation agency). Coding since 2020 (6+ years).
 The sample client (*Larkspur Home Services*) and every lead, person and URL in the demo are fictional.
