@@ -7,17 +7,19 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kenneth-ai-workflow.vercel.app"),
-  title: "AI Lead-Qualification Agent · Kenneth Sabangan",
+  title: "AI Workflow Automation Studio · Kenneth Sabangan",
   description:
-    "Custom-coded AI automation that replaces or extends n8n / Make / Zapier flows: an AI agent qualifies each lead and calls typed tools for your CRM, email, calendar and Slack, with human review for low-confidence leads. Built by Kenneth Sabangan, founder of ScaleSolving LLC.",
+    "Run four business automations live: lead qualification, invoice processing, support triage and client onboarding. Edit the trigger data and inspect every step. Built by Kenneth Sabangan.",
   openGraph: {
-    title: "AI Lead-Qualification Agent",
-    description: "Watch an AI agent qualify a lead and call CRM, email, calendar and Slack tools, step by step.",
-    images: ["/images/electrician.jpg"],
+    title: "AI Workflow Automation Studio",
+    description: "Four business automations you can run, edit and inspect step by step. Built by Kenneth Sabangan.",
+    type: "website",
+    url: "/",
   },
+  twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#faf9f7", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

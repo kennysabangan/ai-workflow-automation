@@ -1,89 +1,111 @@
-# AI Lead-Qualification Agent
+# AI Workflow Automation Studio
 
-**Custom-coded AI automation that replaces or extends n8n / Make / Zapier flows: integrates your CRM, email, calendar and Slack via APIs.**
+Four business automations you can run in the browser. Change the data that triggers them, press run, and read the input and output of every step.
 
-A new lead arrives through a form or webhook. An LLM (Claude or OpenAI, with a mock mode when no key is set) scores and qualifies it, then calls typed tools to update the CRM, send a personalized follow-up email, book a calendar slot and post a Slack alert. When the model isn't confident, the agent pauses for a person to approve or reject before anything reaches the customer.
+**Live demo: [kenneth-ai-workflow.vercel.app](https://kenneth-ai-workflow.vercel.app)**
 
-**Live demo:** [kenneth-ai-workflow.vercel.app](https://kenneth-ai-workflow.vercel.app)
+Built by [Kenneth Sabangan](https://github.com/kennysabangan), founder of ScaleSolving LLC.
 
-Built by [Kenneth Sabangan](https://github.com/kennysabangan), founder of ScaleSolving LLC (AI automation agency). Coding since 2020 (6+ years).
-The sample client (*Larkspur Home Services*) and every lead, person and URL in the demo are fictional.
+![The studio after a completed lead-qualification run](docs/screenshot-desktop.jpg)
 
-![Desktop screenshot at 1440px](docs/desktop-1440.png)
+## The problem
 
-## Features
+Teams lose hours to work that follows the same steps every time: copying a form fill into the CRM, retyping an invoice, sorting the support inbox, setting up a new client. No-code tools handle the simple version, then get hard to test and debug once there are exceptions, approvals and AI steps.
 
-- **Webhook intake**: `POST /api/agent` accepts a lead from any form, CRM or automation tool. The demo UI posts to it too.
-- **LLM qualification**: a 1–99 score, Hot / Warm / Nurture tier, a confidence value and the points each signal added.
-- **Tool calling**: six typed tools: `record_qualification`, `update_crm_record`, `book_calendar_slot`, `send_followup_email`, `post_slack_alert` and `request_human_review`.
-- **Human-in-the-loop**: leads scored below 0.7 confidence pause for approval. The guardrail is enforced in code: customer-facing tools are blocked until a person has reviewed the lead.
-- **Live run log**: a timeline of every LLM decision and tool call, with latency, the total run time, and the input/output JSON for each call.
-- **Results panels**: the qualification card, a CRM pipeline table (shown as cards on mobile), the sent email, the held calendar slot and the Slack alert.
-- **Three sample leads** (clear Hot lead, mixed signals that need review, out-of-area price shopper), editable fields, and "Run again with another lead".
-- **Zero required env vars**: with no API key, a deterministic mock planner makes the same kinds of tool calls a real model would. Set `ANTHROPIC_API_KEY` and Claude plans the calls instead.
-- Light theme, responsive from 375px with no horizontal scrolling, and it respects `prefers-reduced-motion`.
+## The solution
+
+Each workflow here is a list of small, typed TypeScript steps. AI handles the reading and judgement. Plain code handles the math, the limits and the routing. A person approves anything risky. Every step records its input, output, timing and token use, so when something goes wrong you can see where.
+
+## Try these
+
+| Workflow | Steps | Worth trying |
+| --- | --- | --- |
+| **Lead qualification** | Webhook → company research → AI ICP scoring → HubSpot → Slack alert | Load *Poor fit*: no deal is opened and the alert is skipped |
+| **Invoice processing** | Email → AI line-item parser → validation rules → QuickBooks/Xero draft → approval | Load *Total is wrong*: the rules catch it and the run waits for you |
+| **Support triage** | New ticket → intent and sentiment → KB lookup → draft reply → priority routing | Change `plan` to `enterprise` and watch the priority move |
+| **Client onboarding** | Stripe payment → workspace → welcome sequence → kickoff | Load *Payment failed*: nothing gets provisioned |
+
+You can also:
+
+- Click any step to inspect its input and output JSON.
+- Edit the trigger payload and run it again. Invalid JSON is caught before the run starts.
+- Follow the execution log as each step finishes.
+- Adjust volume, handling time and staff cost to estimate hours saved, error reduction and model cost.
 
 <p align="center">
-  <img src="docs/approval-step.png" alt="Run log paused for human approval" width="520">
-  &nbsp;
-  <img src="docs/mobile-375.png" alt="Mobile screenshot at 375px" width="200">
+  <img src="docs/screenshot-mobile.jpg" alt="The studio on a phone, with the pipeline as vertical cards" width="300">
 </p>
 
-## How it works
+## What is real and what is simulated
 
-```
-lib/agent/tools.ts           Typed tool definitions: JSON Schema for the model + TypeScript handler
-lib/agent/runtime.ts         Agent loop: planner → tool calls → results → repeat; approval pause + guardrail
-lib/agent/claude-planner.ts  Live planner using the Anthropic Messages API with tool use (server only)
-lib/agent/mock-planner.ts    Deterministic planner used when no API key is configured
-lib/leads.ts                 Lead types, sample leads and the rule-based scoring used in mock mode
-app/api/agent/route.ts       Webhook endpoint: { lead } starts a run, { lead, resume } continues after review
-components/AgentDemo.tsx     Form, live run log, approval card and results panels
-```
+| Part | In this demo | In a client build |
+| --- | --- | --- |
+| Step logic, validation, branching, approvals | Real code, run against your payload | Same structure, your rules |
+| HubSpot, Slack, QuickBooks, Stripe and other services | Simulated, no accounts are contacted | Direct API integrations |
+| AI steps in the studio | Deterministic rules, so runs are repeatable | An LLM with schema-checked output |
+| Latency | Simulated at typical API speeds | Measured |
+| Tokens and cost | Estimated from payload size, at $3 in and $15 out per million tokens | Reported by the model provider |
+| ROI figures | Adjustable assumptions, not client results | Based on your volumes |
 
-A tool definition looks like this:
+All companies, people and records are fictional.
 
-```ts
-export const bookCalendarSlot = defineTool<BookSlotInput, BookingResult>({
-  name: "book_calendar_slot",
-  description: "Hold the first open slot on the team calendar for this lead ...",
-  input_schema: {
-    type: "object",
-    properties: {
-      email: { type: "string" },
-      event_type: { type: "string", enum: ["onsite-walkthrough-60", "design-consult-30", "quick-call-15"] },
-      earliest: { type: "string", enum: ["today", "this_week", "next_week"] },
-    },
-    required: ["email", "event_type", "earliest"],
-    additionalProperties: false,
-  },
-  requiresApproval: true,
-  run: (input, ctx) => calendar.holdSlot(input, ctx.now),
-});
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Trigger payload] --> E[executeStep]
+  D[Step definitions] --> E
+  E --> R[Step record: input, output, ms, tokens, log]
+  R --> C{Status}
+  C -->|success or skipped| N[Next step]
+  N --> E
+  C -->|waiting| H[Person approves or rejects]
+  H --> E
+  C -->|failed| X[Run stops with a reason]
 ```
 
-The integrations in this demo are mocked. In a client project, each `run` calls the real API (HubSpot or GoHighLevel, Gmail or Outlook, Google Calendar or Calendly, Slack). The planner is an interface, so you can switch Claude for OpenAI without touching the tools.
+The browser studio and the API route run the same engine.
 
-## Upwork-style use cases
+```
+lib/workflows/types.ts             Step, workflow and run record types
+lib/workflows/engine.ts            executeStep, runWorkflow, validation and token estimates
+lib/workflows/lead.ts              One file per workflow: steps, sample payloads, ROI defaults
+lib/workflows/invoice.ts
+lib/workflows/support.ts
+lib/workflows/onboarding.ts
+components/studio/Studio.tsx       Runner, payload editor, inspector and log
+components/studio/Pipeline.tsx     Connected step cards
+components/studio/RoiSummary.tsx   Savings estimate
+app/api/workflows/[id]/route.ts    POST a payload, get the full run back
+app/api/agent/route.ts             Lead agent with tool calling and optional live Claude
+```
 
-- **Inbound lead qualification**: score form, chat and ad leads in seconds, book hot ones with sales, and nurture the rest.
-- **Replace a fragile Zapier or Make flow**: turn a 30-step zap that keeps breaking into typed, tested code with retries and logs.
-- **Add an AI step to an n8n workflow**: keep n8n for orchestration and call this agent's endpoint where you need judgement (scoring, drafting replies).
-- **GoHighLevel appointment setter**: qualify new contacts, move opportunities between stages and offer calendar slots by SMS or email.
-- **Human-in-the-loop approvals**: let AI draft and decide, but pause for a manager in Slack before anything risky goes out.
-- **Real-estate or clinic intake**: triage inquiries by budget, location and urgency, assign the right agent or provider, and confirm a viewing or appointment.
+To add a workflow, export a `Workflow` from a new file in `lib/workflows` and add it to `lib/workflows/index.ts`.
+
+## API
+
+Run any workflow over HTTP. The ids are `lead-qualification`, `invoice-to-accounting`, `support-triage` and `client-onboarding`.
+
+```bash
+curl -X POST https://kenneth-ai-workflow.vercel.app/api/workflows/support-triage \
+  -H 'content-type: application/json' \
+  -d '{"customer":"Ana","body":"How do I export a report?"}'
+```
+
+The response holds the run status, total duration, tokens and a record for each step. A failed run returns `422` with the reason. When a run returns `waiting_approval`, send the payload again with `?decision=approve` or `?decision=reject`.
+
+`POST /api/agent` is a separate tool-calling lead agent. It uses a deterministic planner by default and Claude when `ANTHROPIC_API_KEY` is set.
 
 ## Tech stack
 
-- [Next.js](https://nextjs.org) (App Router) + TypeScript
-- Tailwind CSS v4
-- `@anthropic-ai/sdk` for the optional live planner (server-side only)
-- Licensed Unsplash photos stored in `/public/images`
-- Deploys to Vercel with no configuration
+- Next.js 16 (App Router), React 19 and TypeScript
+- Tailwind CSS 4
+- `@anthropic-ai/sdk` for the optional live agent, server side only
+- Hosted on Vercel
 
 ## Local setup
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.9 or newer.
 
 ```bash
 git clone https://github.com/kennysabangan/ai-workflow-automation.git
@@ -101,26 +123,18 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The demo runs in mock mode out of the box.
+Open http://localhost:3000. No environment variables are needed. To try the live agent endpoint, copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY`.
 
-To let Claude plan the tool calls, copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY` (optionally `ANTHROPIC_MODEL`).
-
-Try the webhook directly:
+Check a change before pushing:
 
 ```bash
-curl -s -X POST http://localhost:3000/api/agent -H 'content-type: application/json' -d '{"lead":{"name":"Sam Ortega","email":"sam.o@mail.example","phone":"","company":"","zip":"76501","service":"Outlet / small repair","budget":"Under $1k","timeline":"Just researching","message":"how much to add an outlet?"}}'
+npm run lint
 ```
-
-Production build:
 
 ```bash
-npm run build && npm start
+npm run build
 ```
-
-## Deploy
-
-Import the repository into Vercel. No environment variables are required. You can add `ANTHROPIC_API_KEY` in Project Settings to switch from the mock planner to live Claude tool calling.
 
 ## Contact
 
-hello@scalesolving.com
+Have a process your team repeats every day? Email hello@scalesolving.com.

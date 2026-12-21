@@ -86,4 +86,54 @@ export const Icons = {
       <path d="M20 20.5V16h-4.5" />
     </svg>
   ),
+  play: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </svg>
+  ),
+  search: (p: P) => (
+    <svg {...base} {...p}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </svg>
+  ),
+  file: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M6 3.5h8l4.5 4.5v12.5H6z" />
+      <path d="M14 3.5V8h4.5M9 12.5h6M9 16h6" />
+    </svg>
+  ),
+  rules: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M4 6.5l1.5 1.5L8 5M4 13.5L5.5 15 8 12M11.5 7H20M11.5 14H20M4 20h16" />
+    </svg>
+  ),
+  route: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M4 12h5l4-6h7M9 12l4 6h7" />
+      <path d="M17.5 3.5L20 6l-2.5 2.5M17.5 15.5L20 18l-2.5 2.5" />
+    </svg>
+  ),
+  card: (p: P) => (
+    <svg {...base} {...p}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3 10h18M7 14.5h3" />
+    </svg>
+  ),
+  box: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M12 3.5l8 4.2v8.6l-8 4.2-8-4.2V7.7z" />
+      <path d="M4 7.7l8 4.3 8-4.3M12 12v8.5" />
+    </svg>
+  ),
+  close: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+    </svg>
+  ),
+  skip: (p: P) => (
+    <svg {...base} {...p}>
+      <path d="M6 12h12" />
+    </svg>
+  ),
 };

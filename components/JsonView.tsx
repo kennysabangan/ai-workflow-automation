@@ -12,26 +12,26 @@ export function JsonView({ value }: { value: unknown }) {
     if (m.index > last) parts.push(json.slice(last, m.index));
     if (m[1] && m[2]) {
       parts.push(
-        <span key={i++} className="text-indigo-700">
+        <span key={i++} className="text-accent">
           {m[1]}
         </span>,
         m[2],
       );
     } else if (m[1]) {
       parts.push(
-        <span key={i++} className="text-emerald-700">
+        <span key={i++} className="text-ink">
           {m[1]}
         </span>,
       );
     } else if (m[3]) {
       parts.push(
-        <span key={i++} className="text-rose-600">
+        <span key={i++} className="text-warn">
           {m[3]}
         </span>,
       );
     } else {
       parts.push(
-        <span key={i++} className="text-amber-700">
+        <span key={i++} className="text-ok">
           {m[4]}
         </span>,
       );
@@ -40,7 +40,7 @@ export function JsonView({ value }: { value: unknown }) {
   }
   parts.push(json.slice(last));
   return (
-    <pre className="font-mono text-[12.5px] leading-relaxed text-slate-600 whitespace-pre-wrap [overflow-wrap:anywhere]">
+    <pre className="font-mono text-[12px] leading-relaxed text-muted whitespace-pre-wrap [overflow-wrap:anywhere]">
       {parts.map((p, k) => (
         <Fragment key={k}>{p}</Fragment>
       ))}
