@@ -100,10 +100,10 @@ export function TokenField({ label, value, tokens, multiline, onChange }: { labe
           onKeyDown={(e) => {
             if (e.key === "Enter" && !multiline) e.preventDefault();
           }}
-          className={`field leading-6 break-words whitespace-pre-wrap ${multiline ? "max-h-56 min-h-24 overflow-y-auto" : "min-h-[42px] pr-10"}`}
+          className={`field leading-6 break-words whitespace-pre-wrap ${multiline ? "max-h-56 min-h-24 overflow-y-auto" : "min-h-[42px] pr-10 touch:pr-12"}`}
         />
         {!multiline && tokens.length > 0 && (
-          <div className="absolute top-1 right-1">
+          <div className="absolute top-1 right-1 touch:top-0 touch:right-0">
             <Menu label={`Insert data into ${label}`} trigger={<Plus className="size-4" />} items={tokens.map((t) => ({ label: t, onSelect: () => insert(t) }))} />
           </div>
         )}
@@ -112,7 +112,7 @@ export function TokenField({ label, value, tokens, multiline, onChange }: { labe
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span className="mr-0.5 text-xs text-muted">Insert:</span>
           {tokens.map((t) => (
-            <button key={t} type="button" aria-label={`Insert ${t} into ${label}`} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(t)} className="rounded border border-line-strong bg-soft px-2 py-1 text-xs font-medium text-ink-80 transition-colors hover:border-ink">
+            <button key={t} type="button" aria-label={`Insert ${t} into ${label}`} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(t)} className="rounded border border-line-strong bg-soft px-2 py-1 text-xs font-medium text-ink-80 transition-colors touch:min-h-11 touch:min-w-11 hover:border-ink">
               {t}
             </button>
           ))}

@@ -34,13 +34,13 @@ export function ZapMenu({ zap }: { zap: Zap }) {
   );
 }
 
-export function TemplateCard({ template }: { template: Template }) {
+export function TemplateCard({ template, heading: Heading = "h3" }: { template: Template; heading?: "h2" | "h3" }) {
   const { createZap } = useStore();
   return (
     <article className="card flex min-w-0 flex-col p-4 transition-colors hover:border-line-hover">
       <AppChain apps={appsOf(template)} size={36} />
-      <h3 className="mt-3.5 text-[15px] leading-5 font-semibold">{template.name}</h3>
-      <p className="mt-1.5 mb-4 text-[13px] text-muted">{template.description}</p>
+      <Heading className="mt-4 text-[15px] leading-5 font-semibold">{template.name}</Heading>
+      <p className="mt-1 mb-4 text-[13px] text-muted">{template.description}</p>
       <button type="button" className="btn-outline mt-auto w-full" aria-label={`Use template: ${template.name}`} onClick={() => createZap(template.name, template.steps)}>
         Use template
       </button>
@@ -48,11 +48,25 @@ export function TemplateCard({ template }: { template: Template }) {
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
+/** Shown when a link points at something that is no longer here. */
+export function Missing({ what }: { what: string }) {
+  return (
+    <p role="status" className="mt-5 rounded-lg border border-line-strong bg-canvas px-4 py-3 text-sm text-ink-80">
+      We could not find that {what}. This demo starts fresh each time the page reloads, so anything you added is cleared.
+    </p>
+  );
+}
+
+export function Empty({ title, onClear, children }: { title: string; onClear?: () => void; children?: React.ReactNode }) {
   return (
     <div className="px-5 py-14 text-center">
       <p className="text-base font-semibold">{title}</p>
-      <div className="mt-1 text-sm text-muted">{children}</div>
+      <p className="mt-1 text-sm text-muted">{children}</p>
+      {onClear && (
+        <button type="button" onClick={onClear} className="btn-outline mt-4">
+          Clear search
+        </button>
+      )}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import type { Zap } from "@/lib/zaps/types";
 import { ago, appsOf, useStore } from "../store";
 import { AppChain } from "../ui/AppIcon";
 import { Chips, SearchBox, Select } from "../ui/ui";
-import { Empty, ZapMenu, ZapSwitch } from "./shared";
+import { Empty, Missing, ZapMenu, ZapSwitch } from "./shared";
 
 type SortKey = "name" | "apps" | "status" | "last" | "runs";
 const COLUMNS: { key: SortKey; label: string }[] = [
@@ -27,7 +27,7 @@ const COMPARE: Record<SortKey, (a: Zap, b: Zap) => number> = {
 };
 const GRID = "md:grid md:grid-cols-[minmax(0,1fr)_128px_96px_120px_136px_40px] md:gap-4";
 
-export function ZapsView({ onCreate }: { onCreate: () => void }) {
+export function ZapsView({ onCreate, missing }: { onCreate: () => void; missing: boolean }) {
   const { zaps } = useStore();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -44,11 +44,12 @@ export function ZapsView({ onCreate }: { onCreate: () => void }) {
     <div className="page">
       <div className="flex items-center justify-between gap-3">
         <h1 className="page-title">Zaps</h1>
-        <button type="button" onClick={onCreate} className="btn-primary">
-          <Plus className="size-4" strokeWidth={2.5} aria-hidden />
-          Create
+        <button type="button" onClick={onCreate} className="btn-primary lg:hidden">
+          <Plus className="size-4" aria-hidden />
+          Create Zap
         </button>
       </div>
+      {missing && <Missing what="Zap" />}
 
       <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center">
         <SearchBox value={query} onChange={setQuery} label="Search by name or app" />
@@ -63,8 +64,8 @@ export function ZapsView({ onCreate }: { onCreate: () => void }) {
               { value: "off", label: `Off (${zaps.length - onCount})` },
             ]}
           />
-          <div className="w-[116px] shrink-0 md:hidden">
-            <Select hideLabel label="Sort by" value={sort.key} onChange={(v) => setSort({ key: v as SortKey, flip: false })} options={COLUMNS.map((c) => ({ value: c.key, label: c.label }))} />
+          <div className="max-w-44 min-w-0 flex-1 md:hidden">
+            <Select hideLabel label="Sort by" value={sort.key} onChange={(v) => setSort({ key: v as SortKey, flip: false })} options={COLUMNS.map((c) => ({ value: c.key, label: c.key === "runs" ? "Runs" : c.label }))} />
           </div>
         </div>
       </div>
@@ -78,7 +79,7 @@ export function ZapsView({ onCreate }: { onCreate: () => void }) {
               <span role="columnheader" key={c.key} aria-sort={active ? (sort.flip ? "descending" : "ascending") : "none"}>
                 <button type="button" onClick={() => setSort({ key: c.key, flip: active && !sort.flip })} className={`-mx-1.5 inline-flex items-center gap-1 rounded px-1.5 py-1 text-[13px] font-medium hover:text-ink ${active ? "text-ink" : "text-muted"}`}>
                   {c.label}
-                  <Arrow className={`size-3.5 ${active ? "" : "opacity-0"}`} aria-hidden />
+                  <Arrow className={`size-4 ${active ? "" : "opacity-0"}`} aria-hidden />
                 </button>
               </span>
             );
@@ -87,15 +88,15 @@ export function ZapsView({ onCreate }: { onCreate: () => void }) {
             <span className="sr-only">Options</span>
           </span>
         </div>
-        {rows.length === 0 && <Empty title="No Zaps found">Try another name, or create a new Zap.</Empty>}
+        {rows.length === 0 && <Empty title="No Zaps found" onClear={() => (setQuery(""), setFilter("all"))}>Try another name, or create a new Zap.</Empty>}
         {rows.map((zap) => (
           <div role="row" key={zap.id} className={`relative flex items-center gap-3 border-b border-line px-3.5 py-3 transition-colors last:rounded-b-lg last:border-b-0 hover:bg-row md:px-5 ${GRID}`}>
             <span role="cell" className="min-w-0 flex-1">
               <a href={`#/zaps/${zap.id}`} className="line-clamp-2 text-sm font-semibold after:absolute after:inset-0 md:line-clamp-1" title={zap.name}>
                 {zap.name}
               </a>
-              <span className="mt-0.5 block truncate text-xs text-muted md:hidden">
-                {ago(zap.lastRun)} · {zap.runs} runs this month
+              <span className="mt-0.5 block truncate text-xs text-muted tabular-nums md:hidden">
+                {ago(zap.lastRun)}, {zap.runs} runs this month
               </span>
             </span>
             <span role="cell" className="hidden md:block">
@@ -104,7 +105,7 @@ export function ZapsView({ onCreate }: { onCreate: () => void }) {
             <span role="cell" className="relative z-10">
               <ZapSwitch zap={zap} />
             </span>
-            <span role="cell" className="hidden text-[13px] text-muted md:block">
+            <span role="cell" className="hidden text-[13px] text-muted tabular-nums md:block">
               {ago(zap.lastRun)}
             </span>
             <span role="cell" className="hidden text-sm tabular-nums md:block">

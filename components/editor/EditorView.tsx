@@ -1,7 +1,7 @@
 "use client";
 
-import { Copy, MoreHorizontal, Pencil, Play, Plus, Power, RefreshCw, Share2, Trash2 } from "lucide-react";
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from "motion/react";
+import { Check, Copy, MoreHorizontal, Pencil, Play, Plus, Power, RefreshCw, Share2, Trash2 } from "lucide-react";
+import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getApp, getEvent } from "@/lib/zaps/apps";
 import { dataBefore, defaultConfig, encodeZap, isReady, minutesSaved, newId, runSteps } from "@/lib/zaps/engine";
@@ -9,7 +9,7 @@ import type { RunStep, Step, Zap } from "@/lib/zaps/types";
 import { useStore } from "../store";
 import { AppIcon } from "../ui/AppIcon";
 import { useDialog, useIsDesktop } from "../ui/hooks";
-import { DoneCheck, Menu, Modal, Spinner, SPRING, type MenuItem } from "../ui/ui";
+import { DoneCheck, EASE, Menu, Modal, Spinner, type MenuItem } from "../ui/ui";
 import { ZapSwitch } from "../views/shared";
 import { AppPicker, type PickerMode } from "./AppPicker";
 import { StepPanel, type PanelProps } from "./StepPanel";
@@ -120,7 +120,7 @@ export function EditorView({ zap, menuButton }: { zap: Zap; menuButton: ReactNod
 
   const testButton = (
     <button type="button" onClick={testZap} disabled={busy} aria-busy={busy} className="btn-primary min-w-[108px]">
-      {busy ? <Spinner className="size-4 text-white" /> : <Play className="size-3.5 fill-current" aria-hidden />}
+      {busy ? <Spinner className="size-4 text-white" /> : <Play className="size-4 fill-current" aria-hidden />}
       {busy ? "Testing" : "Test Zap"}
     </button>
   );
@@ -161,7 +161,8 @@ export function EditorView({ zap, menuButton }: { zap: Zap; menuButton: ReactNod
               </span>
               {shareButton}
             </div>
-            <p className="mb-3 text-center text-[13px] text-muted"><span className="sm:hidden">Tap a step to change it.</span>
+            <p className="mb-3 text-center text-[13px] text-muted">
+              <span className="sm:hidden">Tap a step to change it.</span>
               <span className="hidden sm:inline">Click a step to change it, or press Test Zap to watch it run.</span>
             </p>
             <ol aria-label="Steps in this Zap">
@@ -169,7 +170,7 @@ export function EditorView({ zap, menuButton }: { zap: Zap; menuButton: ReactNod
                 const filled = run.phase !== "idle" && i <= run.active;
                 const result = run.phase !== "idle" && i < run.active ? run.results[i] : undefined;
                 return (
-                  <motion.li key={step.id} layout="position" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: i * 0.06, layout: SPRING }}>
+                  <motion.li key={step.id} layout="position" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={EASE}>
                     {i > 0 && <Connector filled={filled} onAdd={() => openPicker(i, false)} label={`Add a step before step ${i + 1}`} disabled={busy} />}
                     <StepCard step={step} index={i} selected={step.id === selected} running={busy && run.active === i} result={result} menu={busy ? [] : menuFor(i)} onOpen={() => openStep(i)} />
                   </motion.li>
@@ -178,19 +179,19 @@ export function EditorView({ zap, menuButton }: { zap: Zap; menuButton: ReactNod
             </ol>
             <AnimatePresence mode="wait" initial={false}>
               {run.phase === "done" ? (
-                <motion.div key="done" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={SPRING} className="scroll-mb-6">
+                <motion.div key="done" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={EASE} className="scroll-mb-6">
                   <div className="mx-auto h-5 w-0.5 bg-ok-dot" />
                   <ScrollIntoView />
                   <div role="status" className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                     <span className="flex min-w-0 flex-1 items-start gap-3">
                       <DoneCheck size={24} />
-                      <span className="min-w-0 text-sm">
-                        <strong className="block text-[15px] font-semibold">Done! This Zap ran in {run.seconds === 1 ? "1 second" : `${run.seconds} seconds`}</strong>
-                        <span className="block text-[13px] text-balance text-muted">{run.minutes ? `and saved about ${run.minutes} ${run.minutes === 1 ? "minute" : "minutes"} of manual work.` : "but every action was turned off."}</span>
+                      <span className="min-w-0 text-sm tabular-nums">
+                        <strong className="block text-[15px] font-semibold">Test finished in {run.seconds === 1 ? "1 second" : `${run.seconds} seconds`}</strong>
+                        <span className="block text-[13px] text-balance text-muted">{run.minutes ? `Saves about ${run.minutes} ${run.minutes === 1 ? "minute" : "minutes"} of manual work per run.` : "Every action was turned off, so nothing was sent."}</span>
                       </span>
                     </span>
                     <span className="flex items-center gap-2 max-sm:*:flex-1">
-                      <a href={`#/runs/${run.runId}`} className="btn px-1.5 text-muted hover:text-ink">
+                      <a href={`#/runs/${run.runId}`} className="btn px-2 text-muted hover:text-ink">
                         See details
                       </a>
                       <button type="button" onClick={testZap} className="btn-outline">
@@ -202,8 +203,8 @@ export function EditorView({ zap, menuButton }: { zap: Zap; menuButton: ReactNod
               ) : (
                 <motion.div key="add" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} className="flex flex-col items-center">
                   <span className="h-5 w-0.5 bg-line-hover" />
-                  <button type="button" onClick={() => openPicker(steps.length, false)} disabled={busy} className="btn-outline h-8 gap-1.5 bg-surface px-3 text-[13px] font-medium disabled:text-faint">
-                    <Plus className="size-3.5" aria-hidden />
+                  <button type="button" onClick={() => openPicker(steps.length, false)} disabled={busy} className="btn-outline h-8 bg-surface px-3 text-[13px] font-medium touch:h-11 disabled:text-faint">
+                    <Plus className="size-4" aria-hidden />
                     Add a step
                   </button>
                 </motion.div>
@@ -252,9 +253,9 @@ function ZapTitle({ name, onSave }: { name: string; onSave: (name: string) => vo
   if (draft === null) {
     return (
       <h1 className="min-w-0">
-        <button type="button" onClick={() => setDraft(name)} title={`${name}. Click to rename.`} className="group flex h-9 max-w-full items-center gap-2 rounded-md px-2 hover:bg-soft">
-          <span className="truncate text-sm font-semibold">{name}</span>
-          <Pencil className="hidden size-3.5 shrink-0 text-faint group-hover:text-ink sm:block" aria-hidden />
+        <button type="button" onClick={() => setDraft(name)} title={`${name}. Click to rename.`} className="group flex h-9 max-w-full touch:h-11 items-center gap-2 rounded-md px-2 hover:bg-soft">
+          <span className="line-clamp-2 text-left text-sm leading-4 font-semibold sm:line-clamp-1 sm:leading-5">{name}</span>
+          <Pencil className="hidden size-4 shrink-0 text-faint group-hover:text-ink sm:block" aria-hidden />
         </button>
       </h1>
     );
@@ -281,23 +282,22 @@ function Connector({ filled, onAdd, label, disabled }: { filled: boolean; onAdd:
   return (
     <div className="relative flex h-20 items-center justify-center">
       <span className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-line-hover" />
-      <motion.span initial={false} animate={{ scaleY: filled ? 1 : 0 }} transition={{ duration: filled ? 0.35 : 0, ease: "easeOut" }} style={{ originY: 0 }} className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-orange" />
+      <motion.span initial={false} animate={{ scaleY: filled ? 1 : 0 }} transition={{ duration: filled ? 0.25 : 0, ease: "easeOut" }} style={{ originY: 0 }} className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-orange" />
       <button
         type="button"
         onClick={onAdd}
         disabled={disabled}
         aria-label={label}
         title="Add a step"
-        className={`relative inline-flex size-6 items-center justify-center rounded-full border bg-surface transition-colors before:absolute before:-inset-2.5 before:rounded-full before:content-[''] ${filled ? "border-orange text-orange" : "border-line-hover text-muted"} hover:border-orange hover:text-orange`}
+        className={`relative inline-flex size-6 items-center justify-center rounded-full border bg-surface transition-colors before:absolute before:-inset-3 before:rounded-full before:content-[''] ${filled ? "border-orange text-orange" : "border-line-hover text-muted"} hover:border-orange hover:text-orange`}
       >
-        <Plus className="size-3.5" strokeWidth={2.25} />
+        <Plus className="size-4" />
       </button>
     </div>
   );
 }
 
 function StepCard({ step, index, selected, running, result, menu, onOpen }: { step: Step; index: number; selected: boolean; running: boolean; result?: RunStep; menu: MenuItem[]; onOpen: () => void }) {
-  const still = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const ready = isReady(step);
   const kind = index === 0 ? "Trigger" : "Action";
@@ -311,25 +311,16 @@ function StepCard({ step, index, selected, running, result, menu, onOpen }: { st
   return (
     <div
       ref={ref}
-      className={`group relative flex h-[78px] items-center gap-2.5 rounded-lg border bg-surface px-3 sm:gap-3 sm:px-4 shadow-card transition-[border-color,box-shadow,opacity] duration-200 ${
+      className={`group relative flex h-24 items-center gap-3 rounded-lg border pr-1 pl-3 transition-colors duration-200 sm:h-20 sm:px-4 ${step.on ? "bg-surface" : "bg-canvas"} ${
         selected || running ? "border-orange ring-1 ring-orange" : ready ? "border-line hover:border-line-hover" : "border-dashed border-line-hover hover:border-orange"
-      } ${step.on ? "" : "opacity-50"}`}
+      }`}
     >
-      {running && !still && (
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute -inset-px rounded-lg"
-          initial={{ boxShadow: "0 0 0 0 rgba(255,79,0,.35)" }}
-          animate={{ boxShadow: "0 0 0 6px rgba(255,79,0,0)" }}
-          transition={{ duration: 0.35, repeat: 1, ease: "easeOut" }}
-        />
-      )}
-      <AppIcon app={step.app} />
+      <AppIcon app={step.app} className={step.on ? "" : "opacity-50"} />
       <div className="min-w-0 flex-1">
         <p className="text-xs leading-4 text-faint">
           {index + 1}. {kind}
         </p>
-        <button type="button" onClick={onOpen} aria-label={`${index + 1}. ${kind}: ${title}`} aria-pressed={selected} className="block w-full truncate text-left text-sm leading-5 sm:text-[15px] font-semibold after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-orange" title={title}>
+        <button type="button" onClick={onOpen} aria-label={`${index + 1}. ${kind}: ${title}`} aria-pressed={selected} className={`line-clamp-2 w-full text-left text-sm leading-5 font-semibold sm:line-clamp-1 sm:text-[15px] ${step.on ? "" : "text-muted"} after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-orange`} title={title}>
           {title}
         </button>
         <AnimatePresence initial={false}>
@@ -340,20 +331,20 @@ function StepCard({ step, index, selected, running, result, menu, onOpen }: { st
               animate={{ opacity: 1, height: 18, y: 0 }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
-              className={`truncate text-[13px] leading-[18px] ${done ? "font-medium text-ok" : "text-muted"}`}
+              className={`flex min-w-0 items-center gap-1 text-[13px] leading-[18px] tabular-nums ${done ? "font-medium text-ok" : "text-muted"}`}
               title={result?.line}
             >
-              {result ? (done ? `✓ ${result.line}` : result.line) : "Turned off"}
+              {done && <Check className="size-4 shrink-0 sm:hidden" aria-hidden />}
+              <span className="truncate">{result?.line ?? "Turned off"}</span>
             </motion.p>
           )}
         </AnimatePresence>
       </div>
-      {/* On a phone the menu sits in the corner so the title keeps the full width. */}
-      <span className="z-10 flex size-8 shrink-0 transition-opacity max-sm:absolute max-sm:top-0.5 max-sm:right-0.5 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:has-[[aria-expanded=true]]:opacity-100">
+      <span className="z-10 flex size-8 shrink-0 items-center justify-center transition-opacity touch:size-11 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:has-[[aria-expanded=true]]:opacity-100">
         {menu.length > 0 && <Menu label={`Options for step ${index + 1}`} trigger={<MoreHorizontal className="size-4.5" />} items={menu} />}
       </span>
-      <span className="flex w-5 shrink-0 items-center justify-center max-sm:pt-5">
-        {running ? <Spinner className="size-5 text-orange" /> : done ? <DoneCheck /> : null}
+      <span className="flex w-5 shrink-0 items-center justify-center max-sm:absolute max-sm:right-3.5">
+        {running ? <Spinner className="size-5 text-orange" /> : done ? <span className="hidden sm:block"><DoneCheck /></span> : null}
         {running && <span className="sr-only">Running</span>}
       </span>
     </div>
@@ -400,7 +391,7 @@ function Sheet(props: PanelProps) {
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
-        transition={{ type: "spring", stiffness: 360, damping: 36 }}
+        transition={EASE}
         drag="y"
         dragControls={drag}
         dragListener={false}

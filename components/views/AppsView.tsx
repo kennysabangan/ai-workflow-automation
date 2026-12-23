@@ -30,7 +30,7 @@ export function AppsView() {
       <div className="mt-5 flex">
         <SearchBox value={query} onChange={setQuery} label="Search apps" />
       </div>
-      {shown.length === 0 && <Empty title="No apps found">Try another name.</Empty>}
+      {shown.length === 0 && <Empty title="No apps found" onClear={() => setQuery("")}>Try another name.</Empty>}
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((app) => {
           const used = zaps.filter((z) => appsOf(z).includes(app.id)).length;
@@ -45,7 +45,7 @@ export function AppsView() {
               </div>
               <p className="mt-3 mb-4 text-[13px] text-muted">{app.description}</p>
               <div className="mt-auto flex items-center justify-between gap-3">
-                <span className="text-xs text-muted">{used === 0 ? "Not used yet" : `Used in ${used} ${used === 1 ? "Zap" : "Zaps"}`}</span>
+                <span className="text-xs text-muted tabular-nums">{used === 0 ? "Not used yet" : `Used in ${used} ${used === 1 ? "Zap" : "Zaps"}`}</span>
                 <button type="button" className="btn-outline" aria-label={`Use ${app.name} in a new Zap`} onClick={() => createZap(`My ${app.name} Zap`, starter(app))}>
                   Use in a Zap
                 </button>

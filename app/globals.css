@@ -1,31 +1,40 @@
 @import "tailwindcss";
+/* Skills and reports are text about the app, not part of it. */
+@source not "../.claude";
+@source not "../docs";
+
+/* Phones and touch screens get 44px tap targets. */
+@custom-variant touch {
+  @media (max-width: 767px), (pointer: coarse) {
+    @slot;
+  }
+}
 
 @theme inline {
   --font-sans: var(--font-inter);
 }
 
-/* Zapier's own product palette. Light only, by design. */
+/* Neutral surfaces and one accent. Light only, by design. Every text color passes AA on every surface here. */
 @theme {
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --color-orange: #ff4f00;
-  --color-orange-hover: #d24304;
-  --color-ink: #201515;
-  --color-ink-80: #36342e;
-  --color-muted: #605d52;
-  --color-faint: #939084;
-  --color-canvas: #f7f6f3;
-  --color-row: #f8f4f0;
+  --color-orange: #d24304;
+  --color-orange-hover: #b03803;
+  --color-ink: #111827;
+  --color-ink-80: #374151;
+  --color-muted: #4b5563;
+  --color-faint: #6b7280;
+  --color-canvas: #f7f8f9;
+  --color-row: #f7f8f9;
   --color-surface: #ffffff;
-  --color-line: #ece9df;
-  --color-line-strong: #dfdcd2;
-  --color-line-hover: #c5c0b1;
-  --color-soft: #f5f3eb;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-line-hover: #9ca3af;
+  --color-soft: #f1f3f5;
   --color-ok: #0b7a3e;
   --color-ok-dot: #13a055;
   --color-ok-wash: #e2f4eb;
   --color-bad: #d12d37;
-  --shadow-card: 0 1px 2px rgba(32, 21, 21, 0.06);
-  --shadow-pop: 0 1px 2px rgba(32, 21, 21, 0.06), 0 8px 24px rgba(32, 21, 21, 0.12);
+  --shadow-pop: 0 1px 2px rgba(17, 24, 39, 0.05), 0 8px 24px rgba(17, 24, 39, 0.1);
 }
 
 :root {
@@ -38,7 +47,7 @@ body {
 }
 
 body {
-  background: var(--color-canvas);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-size: 14px;
   line-height: 20px;
@@ -51,6 +60,20 @@ select,
 }
 
 @layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+  .lucide {
+    stroke-width: 1.5;
+  }
   :focus-visible {
     outline: 2px solid var(--color-orange);
     outline-offset: 2px;
@@ -61,22 +84,22 @@ select,
   .btn,
   .btn-primary,
   .btn-outline {
-    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,scale] duration-150 disabled:cursor-not-allowed motion-safe:active:not-disabled:scale-[0.98];
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed touch:h-11;
   }
   .btn-primary {
     @apply bg-orange text-white hover:bg-orange-hover;
   }
   .btn-outline {
-    @apply border border-line-hover bg-surface text-ink hover:border-ink hover:bg-row;
+    @apply border border-line-strong bg-surface text-ink hover:border-line-hover hover:bg-row;
   }
   .btn-icon {
-    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-soft hover:text-ink;
+    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-soft hover:text-ink touch:size-11;
   }
   .card {
-    @apply rounded-lg border border-line bg-surface shadow-card;
+    @apply rounded-lg border border-line bg-surface;
   }
   .field {
-    @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-base text-ink transition-colors placeholder:text-faint hover:border-line-hover focus:border-orange focus:outline-none sm:text-sm;
+    @apply w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-base text-ink transition-colors placeholder:text-faint hover:border-line-hover focus:border-orange focus:ring-1 focus:ring-orange focus:outline-none sm:text-sm touch:min-h-11;
   }
   .page {
     @apply mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-8 sm:py-8;

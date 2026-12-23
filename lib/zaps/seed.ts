@@ -18,7 +18,7 @@ function build(id: string, specs: [app: string, event: string, config?: Data][])
 export const TEMPLATES: Template[] = [
   {
     id: "lead",
-    name: "New Lead → Instant Follow-Up",
+    name: "Follow up with new leads",
     description: "Score every form entry, save the contact and tell your sales team right away.",
     category: "Sales",
     steps: build("lead", [
@@ -30,7 +30,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "invoice",
-    name: "Invoice PDF → Accounting",
+    name: "Send invoices to accounting",
     description: "Read invoices from your inbox and create the bill without any typing.",
     category: "Finance",
     steps: build("invoice", [
@@ -42,7 +42,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "support",
-    name: "Support Email → Smart Reply",
+    name: "Reply to support emails",
     description: "Sort each support email, open a ticket and answer the customer.",
     category: "Support",
     steps: build("support", [
@@ -54,7 +54,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "onboarding",
-    name: "New Client → Onboarding",
+    name: "Onboard new clients",
     description: "Welcome each new client and set up their page as soon as they pay.",
     category: "Operations",
     steps: build("onboarding", [
@@ -66,7 +66,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "booking",
-    name: "New Booking → Reminder Email",
+    name: "Confirm new bookings",
     description: "Confirm each booking by email and add a prep card for your team.",
     category: "Operations",
     steps: build("booking", [
@@ -77,7 +77,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "newsletter",
-    name: "Form Signup → Mailing List",
+    name: "Add signups to a mailing list",
     description: "Add new signups to Mailchimp and keep a copy in a spreadsheet.",
     category: "Marketing",
     steps: build("newsletter", [
@@ -88,8 +88,8 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "payment-log",
-    name: "New Payment → Sales Log",
-    description: "Record every payment in a spreadsheet and share the good news.",
+    name: "Log new payments",
+    description: "Record every payment in a spreadsheet and tell the sales team.",
     category: "Finance",
     steps: build("payment-log", [
       ["stripe", "new_payment"],
@@ -99,7 +99,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: "email-task",
-    name: "Important Email → To-Do Card",
+    name: "Turn emails into to-do cards",
     description: "Turn emails that need an answer into a short summary on your board.",
     category: "Support",
     steps: build("email-task", [
