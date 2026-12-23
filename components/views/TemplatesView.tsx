@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { getApp } from "@/lib/zaps/apps";
 import { TEMPLATES } from "@/lib/zaps/seed";
-import { Chips, SearchBox, SPRING } from "../ui/ui";
+import { Chips, SearchBox, EASE } from "../ui/ui";
 import { Empty, TemplateCard } from "./shared";
 
 const CATEGORIES = ["All", ...new Set(TEMPLATES.map((t) => t.category))];
@@ -24,12 +24,12 @@ export function TemplatesView() {
         <SearchBox value={query} onChange={setQuery} label="Search templates or apps" />
         <Chips label="Category" value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
       </div>
-      {shown.length === 0 && <Empty title="No templates found">Try another word or category.</Empty>}
+      {shown.length === 0 && <Empty title="No templates found" onClear={() => (setQuery(""), setCategory("All"))}>Try another word or category.</Empty>}
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((t) => (
-            <motion.div key={t.id} layout="position" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={SPRING} className="flex min-w-0 *:flex-1">
-              <TemplateCard template={t} />
+            <motion.div key={t.id} layout="position" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={EASE} className="flex min-w-0 *:flex-1">
+              <TemplateCard template={t} heading="h2" />
             </motion.div>
           ))}
         </AnimatePresence>

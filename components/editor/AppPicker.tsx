@@ -6,6 +6,7 @@ import { APPS, getApp } from "@/lib/zaps/apps";
 import type { EventDef } from "@/lib/zaps/types";
 import { AppIcon } from "../ui/AppIcon";
 import { Modal, SearchBox } from "../ui/ui";
+import { Empty } from "../views/shared";
 
 export type PickerMode = { kind: "trigger" | "action"; title: string };
 
@@ -29,7 +30,7 @@ function Picker({ kind, onPick }: { kind: EventDef["kind"]; onPick: (app: string
   if (app) {
     return (
       <div className="min-h-0 overflow-y-auto p-5">
-        <button type="button" onClick={() => setChosen(null)} className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded px-1 text-[13px] font-medium text-muted hover:text-ink">
+        <button type="button" onClick={() => setChosen(null)} className="-ml-1 mb-3 inline-flex touch:min-h-11 items-center gap-1.5 rounded px-1 text-[13px] font-medium text-muted hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> All apps
         </button>
         <p className="mb-3 text-sm text-muted">{kind === "trigger" ? `What should happen in ${app.name} to start this Zap?` : `What should ${app.name} do?`}</p>
@@ -56,7 +57,11 @@ function Picker({ kind, onPick }: { kind: EventDef["kind"]; onPick: (app: string
         <SearchBox value={query} onChange={setQuery} label="Search apps" autoFocus />
       </div>
       <div className="min-h-0 overflow-y-auto px-5 pb-5">
-        {apps.length === 0 && <p className="py-10 text-center text-sm text-muted">No apps found. Try another name.</p>}
+        {apps.length === 0 && (
+          <Empty title="No apps found" onClear={() => setQuery("")}>
+            Try another name.
+          </Empty>
+        )}
         <ul className="grid gap-2 sm:grid-cols-2">
           {apps.map((a) => (
             <li key={a.id}>

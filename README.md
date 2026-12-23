@@ -8,7 +8,7 @@ A Zapier-style automation app where a business owner can build a Zap, press **Te
 
 ## Features
 
-- **Home:** Zaps that are on, tasks automated, time saved, and one-click templates.
+- **Home:** your Zaps, tasks automated, time saved, and one-click templates.
 - **Zap Editor:** a vertical stack of steps on a dotted canvas. Add, duplicate, turn off or delete any step.
 - **Setup, Configure and Test:** every step has the same three tabs. Values from earlier steps drop into messages as small pills.
 - **Test Zap:** steps run top to bottom, each with a one-line result. Change the sample lead and every result changes with it.
@@ -29,6 +29,10 @@ A Zapier-style automation app where a business owner can build a Zap, press **Te
 ## What is real
 
 The editor, the data passed between steps, the results and the run history all work, and run in your browser. The connected apps do not: no email, bill or message is ever sent. The AI steps use fixed rules, so the same sample always gives the same answer. Changes reset when you reload the page. All people and companies are fictional.
+
+## Screen map
+
+Every screen and state, with desktop and mobile screenshots, is in [docs/SCREEN_MAP.md](docs/SCREEN_MAP.md).
 
 ## Tech stack
 

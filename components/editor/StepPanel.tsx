@@ -7,7 +7,7 @@ import { getApp, getEvent } from "@/lib/zaps/apps";
 import { dataBefore, defaultConfig, resolveConfig } from "@/lib/zaps/engine";
 import type { Data, Field, Step } from "@/lib/zaps/types";
 import { AppIcon } from "../ui/AppIcon";
-import { DoneCheck, Label, Records, Select, Spinner, TechnicalDetails } from "../ui/ui";
+import { DoneCheck, EASE, Label, Records, Select, Spinner, TechnicalDetails } from "../ui/ui";
 import { TokenField } from "./TokenField";
 
 const TABS = ["Setup", "Configure", "Test"] as const;
@@ -84,7 +84,7 @@ export function StepPanel({ steps, index, onChange, onChangeApp, onClose, onMove
           <p className="text-xs text-muted">
             {index + 1}. {isTrigger ? "Trigger" : "Action"}
           </p>
-          <h2 className="truncate text-base font-semibold" title={event.title}>
+          <h2 className="line-clamp-2 text-base leading-5 font-semibold" title={event.title}>
             {event.title}
           </h2>
         </div>
@@ -111,10 +111,10 @@ export function StepPanel({ steps, index, onChange, onChangeApp, onClose, onMove
               setTab(to);
               document.getElementById(`${uid}-${to}`)?.focus();
             }}
-            className={`relative h-10 text-sm transition-colors ${tab === t ? "font-semibold text-ink" : "font-medium text-muted hover:text-ink"}`}
+            className={`relative h-10 min-w-11 text-sm touch:h-11 transition-colors ${tab === t ? "font-semibold text-ink" : "font-medium text-muted hover:text-ink"}`}
           >
             {t}
-            {tab === t && <motion.span layoutId={`${uid}-underline`} transition={{ type: "spring", stiffness: 420, damping: 36 }} className="absolute inset-x-0 -bottom-px h-0.5 bg-orange" />}
+            {tab === t && <motion.span layoutId={`${uid}-underline`} transition={EASE} className="absolute inset-x-0 -bottom-px h-0.5 bg-orange" />}
           </button>
         ))}
       </div>
@@ -128,7 +128,7 @@ export function StepPanel({ steps, index, onChange, onChangeApp, onClose, onMove
                 <div className="flex items-center gap-3 rounded-md border border-line-strong bg-canvas py-1.5 pr-1.5 pl-3">
                   <AppIcon app={app.id} size={24} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{app.name}</span>
-                  <button type="button" onClick={onChangeApp} className="btn-outline h-8 px-3 text-[13px]">
+                  <button type="button" onClick={onChangeApp} className="btn-outline h-8 px-3 text-[13px] touch:h-11">
                     Change
                   </button>
                 </div>
@@ -168,7 +168,7 @@ export function StepPanel({ steps, index, onChange, onChangeApp, onClose, onMove
                   <motion.div key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="space-y-4">
                     <div role="status" className="flex items-start gap-2.5 rounded-lg bg-ok-wash px-3.5 py-3 text-sm font-medium text-ok">
                       <DoneCheck />
-                      <span className="min-w-0 break-words">{isTrigger ? `We found a sample ${event.noun}!` : result.sentence}</span>
+                      <span className="min-w-0 text-balance break-words tabular-nums">{isTrigger ? `We found a sample ${event.noun}.` : result.sentence}</span>
                     </div>
                     <Records data={result.output} />
                     <button type="button" onClick={runTest} className="btn-outline w-full">
@@ -181,7 +181,7 @@ export function StepPanel({ steps, index, onChange, onChangeApp, onClose, onMove
                     <Records data={byLabel(isTrigger ? sampleFields : event.fields)} />
                     <button type="button" onClick={runTest} disabled={test === "busy"} className="btn-outline w-full">
                       {test === "busy" && <Spinner />}
-                      {test === "busy" ? "Testing..." : "Test step"}
+                      {test === "busy" ? "Testing" : "Test step"}
                     </button>
                   </motion.div>
                 )}

@@ -44,7 +44,7 @@ export function AppIcon({ app, size = 40, className = "" }: { app: string | null
       style={{ width: size, height: size, borderRadius: size < 32 ? 6 : 8 }}
       title={def?.name}
     >
-      {def ? <Glyph id={def.id} color={def.color} name={def.name} /> : <Mouse className="size-[45%] text-faint" strokeWidth={1.75} aria-hidden />}
+      {def ? <Glyph id={def.id} color={def.color} name={def.name} /> : <Mouse className="size-[45%] text-faint" aria-hidden />}
     </span>
   );
 }

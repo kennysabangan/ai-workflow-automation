@@ -6,12 +6,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { createPortal } from "react-dom";
 import { useDialog } from "./hooks";
 
-export const SPRING = { type: "spring", stiffness: 260, damping: 26 } as const;
+/** One calm movement for everything that slides, fades or resizes. */
+export const EASE = { duration: 0.2, ease: [0.2, 0, 0, 1] } as const;
 
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg viewBox="0 0 28 28" width={size} height={size} aria-hidden className="shrink-0">
-      <rect width="28" height="28" rx="6" fill="#FF4F00" />
+      <rect width="28" height="28" rx="6" fill="#D24304" />
       <path d="M15.8 5 7.5 15.6h5.3L11.6 23l8.9-10.9h-5.6z" fill="#fff" />
     </svg>
   );
@@ -25,9 +26,9 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: () => v
       aria-checked={on}
       aria-label={label}
       onClick={onChange}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors before:absolute before:-inset-2 before:content-[''] ${on ? "bg-ok-dot" : "bg-line-hover"}`}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] ${on ? "bg-ok-dot" : "bg-faint"}`}
     >
-      <motion.span initial={false} animate={{ x: on ? 18 : 2 }} transition={{ type: "spring", stiffness: 500, damping: 30 }} className="size-4 rounded-full bg-white shadow-card" />
+      <motion.span initial={false} animate={{ x: on ? 18 : 2 }} transition={EASE} className="size-4 rounded-full bg-white" />
     </button>
   );
 }
@@ -43,7 +44,7 @@ export function Spinner({ className = "size-4 text-orange" }: { className?: stri
 
 export function DoneCheck({ size = 20 }: { size?: number }) {
   return (
-    <motion.svg initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 480, damping: 16 }} viewBox="0 0 20 20" width={size} height={size} className="shrink-0" aria-hidden>
+    <motion.svg initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={EASE} viewBox="0 0 20 20" width={size} height={size} className="shrink-0" aria-hidden>
       <circle cx="10" cy="10" r="10" fill="#13A055" />
       <path d="m5.8 10.3 2.8 2.8 5.6-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </motion.svg>
@@ -97,7 +98,7 @@ export function SearchBox({ value, onChange, label, autoFocus }: { value: string
 
 export function Chips({ label, options, value, onChange }: { label: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5 sm:gap-2">
+    <div role="group" aria-label={label} className="flex max-w-full shrink-0 flex-wrap gap-1.5 sm:gap-2">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -106,7 +107,7 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={`h-9 rounded-md border px-2.5 text-[13px] sm:px-3 font-medium transition-colors ${active ? "border-ink bg-soft text-ink" : "border-line-strong bg-surface text-muted hover:border-line-hover hover:text-ink"}`}
+            className={`h-9 min-w-11 rounded-md border px-2.5 text-[13px] font-medium whitespace-nowrap tabular-nums touch:h-11 sm:px-3 transition-colors ${active ? "border-ink bg-soft text-ink" : "border-line-strong bg-surface text-muted hover:border-line-hover hover:text-ink"}`}
           >
             {o.label}
           </button>
@@ -123,7 +124,7 @@ export function Records({ data }: { data: Record<string, string> }) {
       {Object.entries(data).map(([k, v]) => (
         <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-3.5 py-2.5">
           <dt className="text-[13px] font-medium text-muted">{k}</dt>
-          <dd className="text-sm break-words whitespace-pre-wrap text-ink">{v || <span className="text-faint">Empty</span>}</dd>
+          <dd className="text-sm break-words whitespace-pre-wrap text-ink tabular-nums">{v || <span className="text-faint">Empty</span>}</dd>
         </div>
       ))}
     </dl>
@@ -133,11 +134,11 @@ export function Records({ data }: { data: Record<string, string> }) {
 export function TechnicalDetails({ value }: { value: unknown }) {
   return (
     <details className="group border-t border-line pt-3">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded text-[13px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded text-[13px] font-medium text-muted hover:text-ink touch:min-h-11 [&::-webkit-details-marker]:hidden">
         <ChevronDown className="size-4 -rotate-90 transition-transform group-open:rotate-0" aria-hidden />
         Show technical details
       </summary>
-      <pre className="mt-2 max-h-64 overflow-y-auto rounded-md border border-line bg-canvas p-3 font-mono text-[11px] leading-4 break-words whitespace-pre-wrap text-ink-80">{JSON.stringify(value, null, 2)}</pre>
+      <pre className="mt-2 max-h-64 overflow-y-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs break-words whitespace-pre-wrap text-ink-80">{JSON.stringify(value, null, 2)}</pre>
     </details>
   );
 }
@@ -220,7 +221,7 @@ function MenuList({ anchor, items, label, onClose }: { anchor: React.RefObject<H
             onClose();
             it.onSelect();
           }}
-          className={`flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm hover:bg-soft focus:bg-soft focus:outline-none ${it.danger ? "text-bad" : "text-ink"}`}
+          className={`flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm touch:min-h-11 hover:bg-soft focus:bg-soft focus:outline-none ${it.danger ? "text-bad" : "text-ink"}`}
         >
           {it.icon}
           <span className="min-w-0 truncate">{it.label}</span>
@@ -256,10 +257,10 @@ function ModalBody({ title, onClose, children, wide }: { title: string; onClose:
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 8, transition: { duration: 0.15 } }}
-        transition={SPRING}
+        transition={EASE}
         className={`relative flex max-h-[min(640px,100%)] w-full flex-col rounded-xl border border-line bg-surface shadow-pop outline-none ${wide ? "max-w-[640px]" : "max-w-[440px]"}`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-5">
+        <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-5 touch:py-1.5">
           <h2 className="min-w-0 truncate text-base font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="btn-icon">
             <X className="size-4.5" />
@@ -291,7 +292,7 @@ function DrawerBody({ side, label, width, onClose, children }: { side: "left" | 
         initial={{ x: off }}
         animate={{ x: 0 }}
         exit={{ x: off }}
-        transition={{ type: "spring", stiffness: 380, damping: 38 }}
+        transition={EASE}
         style={{ width }}
         className={`absolute inset-y-0 flex max-w-full flex-col bg-surface shadow-pop outline-none ${side === "left" ? "left-0" : "right-0"}`}
       >

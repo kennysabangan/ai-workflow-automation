@@ -6,7 +6,7 @@ import type { ZapRun } from "@/lib/zaps/types";
 import { ago, go, useStore } from "../store";
 import { AppChain, AppIcon } from "../ui/AppIcon";
 import { DoneCheck, Drawer, SearchBox, Select, StatusTag, TechnicalDetails } from "../ui/ui";
-import { Empty } from "./shared";
+import { Empty, Missing } from "./shared";
 
 function started(run: ZapRun, now: number) {
   const time = run.startedAt ?? now - (run.minutesAgo ?? 0) * 60_000;
@@ -18,7 +18,7 @@ function started(run: ZapRun, now: number) {
 }
 
 const completed = (run: ZapRun) => `${run.steps.filter((s) => s.status === "done").length} of ${run.steps.length}`;
-const GRID = "md:grid md:grid-cols-[108px_minmax(0,1fr)_132px_176px_132px_20px] md:gap-4";
+const GRID = "md:grid md:grid-cols-[88px_minmax(0,1fr)_112px_148px_116px_20px] md:gap-4";
 
 export function RunsView({ openId }: { openId?: string }) {
   const { runs, zaps } = useStore();
@@ -38,6 +38,7 @@ export function RunsView({ openId }: { openId?: string }) {
     <div className="page">
       <h1 className="page-title">Zap runs</h1>
       <p className="mt-1 text-base text-muted">See everything your Zaps have done for you.</p>
+      {openId && !open && <Missing what="run" />}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_280px]">
         <SearchBox value={query} onChange={setQuery} label="Search by Zap, person or company" />
@@ -51,9 +52,11 @@ export function RunsView({ openId }: { openId?: string }) {
               {h}
             </span>
           ))}
-          <span />
+          <span role="columnheader">
+            <span className="sr-only">Details</span>
+          </span>
         </div>
-        {shown.length === 0 && <Empty title="No runs found">Try another name, or test a Zap to add a run.</Empty>}
+        {shown.length === 0 && <Empty title="No runs found" onClear={() => (setQuery(""), setZapId("all"))}>Try another name, or test a Zap to add a run.</Empty>}
         {shown.map((run) => {
           const when = started(run, Math.max(now, run.startedAt ?? 0));
           return (
@@ -70,7 +73,7 @@ export function RunsView({ openId }: { openId?: string }) {
               <span role="cell" className="hidden md:block">
                 <AppChain apps={run.steps.map((s) => s.app)} size={30} />
               </span>
-              <span role="cell" className="order-3 text-[13px] text-muted md:order-none">
+              <span role="cell" className="order-3 text-[13px] text-muted tabular-nums md:order-none">
                 {when.full}
               </span>
               <span role="cell" className="order-4 ml-auto text-[13px] text-muted tabular-nums md:order-none md:ml-0 md:text-sm md:text-ink">
@@ -96,23 +99,23 @@ function RunDetails({ run, now, canOpen }: { run: ZapRun; now: number; canOpen: 
       <div className="border-b border-line px-5 py-4">
         <div className="flex items-start justify-between gap-3">
           <StatusTag>Success</StatusTag>
-          <button type="button" aria-label="Close" onClick={() => go("runs")} className="btn-icon -mt-1.5 -mr-2">
+          <button type="button" aria-label="Close" onClick={() => go("runs")} className="btn-icon -mt-1.5 -mr-2 touch:-mt-3">
             <X className="size-4.5" />
           </button>
         </div>
         <h2 className="mt-1 text-base font-semibold break-words">{run.zapName}</h2>
-        <p className="mt-0.5 text-[13px] text-muted">
+        <p className="mt-0.5 text-[13px] text-muted tabular-nums">
           {when.full} ({when.ago.toLowerCase()})
         </p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-        <p className="mb-4 text-[13px] font-medium text-muted">Steps completed: {completed(run)}</p>
+        <p className="mb-4 text-[13px] font-medium text-muted tabular-nums">Steps completed: {completed(run)}</p>
         <ol>
           {run.steps.map((s, i) => (
             <li key={i} className="relative flex gap-3 pb-6 last:pb-2">
               {i < run.steps.length - 1 && <span className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-line-strong" aria-hidden />}
               <AppIcon app={s.app} size={36} />
-              <div className={`min-w-0 flex-1 ${s.status === "skipped" ? "opacity-60" : ""}`}>
+              <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-sm font-semibold">{s.title}</h3>
                   {s.status === "done" && (

@@ -274,7 +274,7 @@ export const APPS: AppDef[] = [
     name: "OpenAI",
     category: "AI",
     description: "Let AI read, sort, score and write for you.",
-    color: "#201515",
+    color: "#111827",
     events: [
       action(
         "score_lead",
@@ -338,7 +338,7 @@ export const APPS: AppDef[] = [
         4,
         [tokens("name", "Contact name", "{{Name}}"), tokens("company", "Company", "{{Company}}"), tokens("email", "Email", "{{Email}}"), select("list", "Add to list", ["New leads", "Customers", "Newsletter"])],
         (c) => ({
-          line: "Added to HubSpot as a new contact",
+          line: "Contact added to HubSpot",
           sentence: `Added ${or(c.name, "the contact")} to HubSpot as a new contact.`,
           output: { Contact: c.name, "Contact email": c.email, List: c.list },
         }),
@@ -373,7 +373,7 @@ export const APPS: AppDef[] = [
         "Send Direct Message",
         "Send direct message in Slack",
         2,
-        [select("person", "Send to", ["Kenneth", "Sales lead", "Office manager"]), long("message", "Message", "New update: {{Name}}, {{Email}}")],
+        [select("person", "Send to", ["Kenneth Sabangan", "Sales lead", "Office manager"]), long("message", "Message", "New update: {{Name}}, {{Email}}")],
         (c) => ({ line: `Message sent to ${c.person}`, sentence: `Sent a direct message to ${c.person} in Slack.`, output: { "Sent to": c.person, "Message sent": c.message } }),
       ),
     ],
@@ -425,7 +425,7 @@ export const APPS: AppDef[] = [
     name: "Notion",
     category: "Documents",
     description: "Create pages your whole team can use.",
-    color: "#201515",
+    color: "#111827",
     events: [
       action(
         "create_page",
@@ -468,7 +468,7 @@ export const APPS: AppDef[] = [
     name: "Mailchimp",
     category: "Email",
     description: "Grow your mailing list on its own.",
-    color: "#201515",
+    color: "#111827",
     events: [
       action(
         "add_subscriber",

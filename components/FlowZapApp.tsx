@@ -8,7 +8,7 @@ import { SEED_RUNS, SEED_TOTALS, SEED_ZAPS } from "@/lib/zaps/seed";
 import type { Step, Zap, ZapRun } from "@/lib/zaps/types";
 import { EditorView } from "./editor/EditorView";
 import { go, parseRoute, StoreContext, type Route, type Store } from "./store";
-import { Drawer, Logo, Modal, SPRING } from "./ui/ui";
+import { Drawer, EASE, Logo, Modal } from "./ui/ui";
 import { AppsView } from "./views/AppsView";
 import { HomeView } from "./views/HomeView";
 import { RunsView } from "./views/RunsView";
@@ -124,7 +124,7 @@ export function FlowZapApp() {
   const zap = route.view === "zaps" && route.id ? zaps.find((z) => z.id === route.id) : undefined;
   const page = zap ? zap.name : (NAV.find((n) => n.view === route.view)?.label ?? "Zaps");
   useEffect(() => {
-    document.title = `${page} · FlowZap`;
+    document.title = `${page} | FlowZap`;
   }, [page]);
 
   const startBlank = () => {
@@ -136,7 +136,7 @@ export function FlowZapApp() {
     <MotionConfig reducedMotion="user">
       <StoreContext.Provider value={store}>
         <div className="flex h-dvh overflow-hidden">
-          <aside className="hidden w-60 shrink-0 border-r border-line bg-surface lg:block">
+          <aside className="hidden w-60 shrink-0 border-r border-line bg-canvas lg:block">
             <LayoutGroup id="sidebar">
               <SideNav route={route} onCreate={startBlank} />
             </LayoutGroup>
@@ -144,13 +144,10 @@ export function FlowZapApp() {
 
           <div className="flex min-w-0 flex-1 flex-col">
             {!zap && (
-              <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:px-5">
+              <header className="flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface pr-4 pl-1 sm:pr-8 sm:pl-5 lg:hidden">
                 <NavButton onClick={() => setNavOpen(true)} />
-                <p className="min-w-0 flex-1 truncate text-sm font-semibold">{page}</p>
-                <a href={`mailto:${EMAIL}`} className="btn-outline">
-                  <Mail className="size-4" aria-hidden />
-                  Contact Kenneth
-                </a>
+                <HomeLink />
+                <ContactLink className="ml-auto" />
               </header>
             )}
             <main className="relative min-h-0 flex-1">
@@ -160,8 +157,8 @@ export function FlowZapApp() {
                     <EditorView zap={zap} menuButton={<NavButton onClick={() => setNavOpen(true)} />} />
                   ) : (
                     <div className="h-full overflow-x-hidden overflow-y-auto">
-                      {route.view === "home" && <HomeView />}
-                      {(route.view === "zaps" || route.view === "share") && <ZapsView onCreate={startBlank} />}
+                      {route.view === "home" && <HomeView onCreate={startBlank} />}
+                      {(route.view === "zaps" || route.view === "share") && <ZapsView onCreate={startBlank} missing={route.view === "zaps" && Boolean(route.id)} />}
                       {route.view === "runs" && <RunsView openId={route.id} />}
                       {route.view === "templates" && <TemplatesView />}
                       {route.view === "apps" && <AppsView />}
@@ -174,8 +171,8 @@ export function FlowZapApp() {
         </div>
 
         <Drawer open={navOpen} side="left" label="Menu" width={272} onClose={() => setNavOpen(false)}>
-          <button type="button" onClick={() => setNavOpen(false)} aria-label="Close menu" className="btn-icon absolute top-3 right-3">
-            <X className="size-5" />
+          <button type="button" onClick={() => setNavOpen(false)} aria-label="Close menu" className="btn-icon absolute top-1.5 right-2 z-10">
+            <X className="size-4.5" />
           </button>
           <LayoutGroup id="drawer">
             <SideNav route={route} onCreate={startBlank} onNavigate={() => setNavOpen(false)} />
@@ -205,12 +202,12 @@ export function FlowZapApp() {
         <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-5 z-[80] flex justify-center px-4">
           <AnimatePresence mode="wait">
             {toast && (
-              <motion.div key={toast.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={SPRING} className="pointer-events-auto flex max-w-full items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 py-3 text-sm font-medium shadow-pop">
-                <span className="min-w-0">{toast.text}</span>
+              <motion.div key={toast.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={EASE} className="pointer-events-auto flex max-w-full items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 py-3 text-sm font-medium shadow-pop">
+                <span className="min-w-0 text-balance">{toast.text}</span>
                 {toast.undo && (
                   <button
                     type="button"
-                    className="shrink-0 font-semibold text-orange-hover hover:underline"
+                    className="-my-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center font-semibold text-orange-hover hover:underline"
                     onClick={() => {
                       toast.undo?.();
                       setToast(null);
@@ -228,10 +225,28 @@ export function FlowZapApp() {
   );
 }
 
+function HomeLink({ onClick }: { onClick?: () => void }) {
+  return (
+    <a href="#/home" onClick={onClick} aria-label="FlowZap home" className="flex h-14 items-center gap-2.5 self-start rounded-md px-2 text-lg font-semibold">
+      <Logo />
+      FlowZap
+    </a>
+  );
+}
+
+function ContactLink({ className }: { className: string }) {
+  return (
+    <a href={`mailto:${EMAIL}`} title={EMAIL} className={`btn-outline ${className}`}>
+      <Mail className="size-4" aria-hidden />
+      Get in touch
+    </a>
+  );
+}
+
 function NavButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-label="Open menu" className="btn-icon lg:hidden">
-      <MenuIcon className="size-5" />
+      <MenuIcon className="size-4.5" />
     </button>
   );
 }
@@ -239,39 +254,32 @@ function NavButton({ onClick }: { onClick: () => void }) {
 function SideNav({ route, onCreate, onNavigate }: { route: Route; onCreate: () => void; onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col px-3 pb-4">
-      <a href="#/home" onClick={onNavigate} className="flex h-14 items-center gap-2.5 self-start rounded-md px-2 text-lg font-semibold">
-        <Logo />
-        FlowZap
-      </a>
+      <HomeLink onClick={onNavigate} />
       <button type="button" onClick={onCreate} className="btn-primary mt-2 w-full">
-        <Plus className="size-4" strokeWidth={2.5} aria-hidden />
-        Create
+        <Plus className="size-4" aria-hidden />
+        Create Zap
       </button>
       <nav aria-label="Main" className="mt-4 space-y-0.5">
         {NAV.map(({ view, label, icon: Icon }) => {
           const active = route.view === view || (route.view === "share" && view === "zaps");
           return (
-            <a key={view} href={`#/${view}`} onClick={onNavigate} aria-current={active ? "page" : undefined} className={`relative flex h-9 items-center gap-3 rounded-md px-2.5 text-sm transition-colors ${active ? "font-semibold text-ink" : "text-ink-80 hover:bg-row"}`}>
-              {active && <motion.span layoutId="nav-active" transition={{ type: "spring", stiffness: 420, damping: 36 }} className="absolute inset-0 bg-soft" style={{ borderRadius: 6 }} />}
-              <Icon className="relative size-4.5" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
+            <a key={view} href={`#/${view}`} onClick={onNavigate} aria-current={active ? "page" : undefined} className={`relative flex h-9 touch:h-11 items-center gap-3 rounded-md px-2.5 text-sm transition-colors ${active ? "font-semibold text-ink" : "text-ink-80 hover:bg-line/60"}`}>
+              {active && <motion.span layoutId="nav-active" transition={EASE} className="absolute inset-0 border border-line-strong bg-surface" style={{ borderRadius: 6 }} />}
+              <Icon className="relative size-4.5" aria-hidden />
               <span className="relative">{label}</span>
             </a>
           );
         })}
       </nav>
-      <div className="mt-auto space-y-1 border-t border-line px-2 pt-4 text-xs text-muted">
-        <p>
-          <a href="https://github.com/kennysabangan" target="_blank" rel="noreferrer" className="font-medium text-ink hover:underline">
+      <div className="mt-auto border-t border-line pt-4 text-xs text-muted">
+        <div className="mb-4 space-y-1 px-2">
+          <a href="https://github.com/kennysabangan" target="_blank" rel="noreferrer" className="flex items-center font-medium text-ink hover:underline touch:min-h-11">
             Built by Kenneth Sabangan
           </a>
-        </p>
-        <p>ScaleSolving LLC</p>
-        <p>
-          <a href={`mailto:${EMAIL}`} className="hover:text-ink hover:underline">
-            {EMAIL}
-          </a>
-        </p>
-        <p className="pt-1">Demo with sample data</p>
+          <p>ScaleSolving LLC</p>
+          <p>All data here is sample data.</p>
+        </div>
+        <ContactLink className="w-full" />
       </div>
     </div>
   );
