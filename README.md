@@ -42,8 +42,6 @@ components/editor/     Canvas, step panel, app picker and message field
 components/views/      Home, Zaps, Zap runs, Templates and Apps
 ```
 
-The API routes in `app/api` are from an earlier version of this project. The app does not use them.
-
 ## Run it locally
 
 ```bash
